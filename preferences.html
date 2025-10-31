@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Preferensi - Fuzzy Book</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Preferensi Buku Kamu 💡</h1>
+        <div class="subtitle">Langkah 2 dari 3 — pilih tingkat keinginan kamu</div>
+      </div>
+      <div class="small">FuzzyBook</div>
+    </div>
+
+    <div class="step-layout">
+      <div class="left-panel">
+
+        <!-- Tahun Terbit -->
+        <div class="form-field">
+          <label>Tahun Terbit</label>
+          <div class="radio-group">
+            <label><input type="radio" name="year" value="recent" checked> Baru</label>
+            <label><input type="radio" name="year" value="mid"> Sedang</label>
+            <label><input type="radio" name="year" value="old"> Lama</label>
+          </div>
+        </div>
+
+        <!-- Jumlah Halaman -->
+        <div class="form-field">
+          <label>Jumlah Halaman</label>
+          <div class="radio-group">
+            <label><input type="radio" name="pages" value="short"> Pendek</label>
+            <label><input type="radio" name="pages" value="medium" checked> Sedang</label>
+            <label><input type="radio" name="pages" value="long"> Panjang</label>
+          </div>
+        </div>
+
+        <!-- Rating -->
+<div class="form-field">
+  <label>Rating (keinginan)</label>
+  <div class="radio-group">
+    <label><input type="radio" name="rating" value="high" checked> Bagus</label>
+    <label><input type="radio" name="rating" value="medium"> Sedang</label>
+    <label><input type="radio" name="rating" value="low"> Jelek</label>
+  </div>
+</div>
+
+
+        <!-- Popularitas -->
+        <div class="form-field">
+          <label>Popularitas</label>
+          <div class="radio-group">
+            <label><input type="radio" name="popularity" value="high" checked> Tinggi</label>
+            <label><input type="radio" name="popularity" value="medium"> Sedang</label>
+            <label><input type="radio" name="popularity" value="low"> Rendah</label>
+          </div>
+        </div>
+
+        <!-- Tombol -->
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="window.location.href='index.html'">← Kembali</button>
+          <button class="btn btn-primary" onclick="gotoResults()">Lihat Hasil →</button>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="small">Filter Awal Kamu</div>
+        <pre id="filterPreview" style="margin-top:10px;color:#dfe9ff"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+  const filters = app.loadFromSession('filters') || {};
+  document.getElementById('filterPreview').innerText = JSON.stringify(filters, null, 2);
+
+  function gotoResults() {
+    const prefs = {
+      year: document.querySelector('input[name="year"]:checked').value,
+      pages: document.querySelector('input[name="pages"]:checked').value,
+      rating: document.querySelector('input[name="rating"]:checked').value,
+      popularity: document.querySelector('input[name="popularity"]:checked').value
+    };
+    app.saveToSession('prefs', prefs);
+    window.location.href = 'results.html';
+  }
+</script>
+
+</body>
+</html>

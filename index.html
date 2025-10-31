@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Filter Awal - Fuzzy Book</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <!-- Tom Select untuk dropdown searchable -->
+  <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Temukan Buku Sesuai Dirimu 📚</h1>
+        <div class="subtitle">Langkah 1 dari 3 — pilih genre, kategori, dan bahasa</div>
+      </div>
+      <div class="small">FuzzyBook</div>
+    </div>
+
+    <div class="step-layout">
+      <div class="left-panel">
+
+        <!-- PILIHAN GENRE & SUBGENRE -->
+        <div class="form-row">
+          <div class="form-field">
+            <label>Genre</label>
+            <select id="genreSelect" placeholder="Pilih genre..."></select>
+          </div>
+
+          <div class="form-field">
+            <label>Subgenre / Kategori</label>
+            <select id="subgenreSelect" placeholder="Pilih subgenre..."></select>
+          </div>
+        </div>
+
+        <!-- PILIHAN BAHASA & KATA KUNCI -->
+        <div class="form-row">
+          <div class="form-field">
+            <label>Bahasa</label>
+            <select id="langSelect">
+              <option value="">Pilih bahasa...</option>
+              <option value="indonesia">Indonesia</option>
+              <option value="english">English</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Cari Judul / Kata Kunci</label>
+            <input id="keyword" type="text" placeholder="Ketik judul atau kata kunci...">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="resetFilters()">Reset</button>
+          <button class="btn btn-primary" onclick="gotoPreferences()">Lanjut →</button>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="small">Filter Aktif</div>
+        <div id="preview" style="margin-top:10px;">Belum ada pemilihan</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    // ---- Ambil data genre & subgenre dari database ----
+    async function loadGenres() {
+      try {
+        const res = await fetch('php/getGenres.php');
+        const data = await res.json();
+
+        const genreSelect = document.getElementById('genreSelect');
+        const subgenreSelect = document.getElementById('subgenreSelect');
+
+        // Urutkan abjad
+        const sortedGenres = data.genres.sort((a, b) => a.localeCompare(b));
+        const sortedSubgenres = data.subgenres.sort((a, b) => a.localeCompare(b));
+
+        genreSelect.innerHTML = sortedGenres.map(g => `<option value="${g}">${g}</option>`).join('');
+        subgenreSelect.innerHTML = sortedSubgenres.map(s => `<option value="${s}">${s}</option>`).join('');
+
+        // Jadikan searchable dropdown
+        new TomSelect("#genreSelect", { sortField: "text", create: false });
+        new TomSelect("#subgenreSelect", { sortField: "text", create: false });
+      } catch (err) {
+        console.error('Error load genre/subgenre:', err);
+      }
+    }
+    loadGenres();
+
+    // ---- Reset semua filter ----
+    function resetFilters(){
+      document.getElementById('genreSelect').value='';
+      document.getElementById('subgenreSelect').value='';
+      document.getElementById('langSelect').value='';
+      document.getElementById('keyword').value='';
+      updatePreview();
+    }
+
+    // ---- Update tampilan preview ----
+    function updatePreview(){
+      const g = document.getElementById('genreSelect').value || '-';
+      const s = document.getElementById('subgenreSelect').value || '-';
+      const l = document.getElementById('langSelect').value || '-';
+      document.getElementById('preview').innerText = `Genre: ${g}\nSubgenre: ${s}\nBahasa: ${l}`;
+    }
+
+    document.querySelectorAll('#genreSelect,#subgenreSelect,#langSelect')
+      .forEach(el => el.addEventListener('input', updatePreview));
+
+    // ---- Simpan ke session & lanjut ke preferensi ----
+    function gotoPreferences(){
+      const filters = {
+        genre: document.getElementById('genreSelect').value,
+        subgenre: document.getElementById('subgenreSelect').value,
+        language: document.getElementById('langSelect').value,
+        keyword: document.getElementById('keyword').value
+      };
+      app.saveToSession('filters', filters);
+      window.location.href = 'preferences.html';
+    }
+  </script>
+</body>
+</html>

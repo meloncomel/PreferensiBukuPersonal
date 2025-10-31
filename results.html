@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hasil Rekomendasi - Fuzzy Book</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>✨ Hasil Rekomendasi Buku Kamu</h1>
+        <div class="subtitle">Langkah 3 dari 3 — berdasarkan logika Fuzzy Tahani</div>
+      </div>
+      <div class="small">FuzzyBook</div>
+    </div>
+
+    <div class="step-layout">
+      <div class="left-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="small">10 Buku dengan skor kecocokan tertinggi</div>
+          <button class="btn btn-ghost" onclick="window.location.href='preferences.html'">← Ubah preferensi</button>
+        </div>
+
+        <!-- Area hasil rekomendasi -->
+        <div id="resultsArea" class="cards-area">
+          <div class="small">Memuat rekomendasi...</div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="small">Filter & Preferensi</div>
+        <pre id="finalPreview" style="margin-top:12px;color:#dfe9ff"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/app.js"></script>
+<script>
+(async function() {
+  try {
+    const filters = app.loadFromSession('filters') || {};
+    const prefs = app.loadFromSession('prefs') || {
+      year: 'recent',
+      pages: 'medium',
+      rating: 'high',
+      popularity: 'high'
+    };
+    document.getElementById('finalPreview').innerText = JSON.stringify({filters, prefs}, null, 2);
+
+    const books = await app.loadBooksFromDB(filters);
+    if (books.length === 0) {
+  document.getElementById('resultsArea').innerHTML =
+    '<div class="small">Tidak ada buku sesuai filter awal 😢</div>';
+  return;
+}
+    const fuzzyResults = books.map(b => ({ ...b, ...app.evaluateTahani(b, prefs) }));
+    const scored = app.normalizeScores(fuzzyResults)
+      .filter(b => b.score > 0) // hanya tampilkan buku dengan skor > 0
+      .sort((a,b) => b.score - a.score);
+
+    const container = document.getElementById('resultsArea');
+    if (scored.length === 0) {
+      container.innerHTML = '<div class="small">Tidak ada buku sesuai preferensi 😢</div>';
+      return;
+    }
+
+    container.innerHTML = scored.map((b, i) => `
+      <div class="book-card">
+        <div class="book-rank">#${i+1}</div>
+        <h3>${escapeHtml(b.title)}</h3>
+        <p><strong>Genre:</strong> ${escapeHtml(b.genre)} / ${escapeHtml(b.subgenre)}</p>
+        <p><strong>Tahun:</strong> ${b.year} | <strong>Halaman:</strong> ${b.pages}</p>
+        <p><strong>Rating:</strong> ⭐ ${b.rating} | 
+<strong>Popularitas:</strong> ${b.popularity}</p>
+        <div class="score-badge">Kecocokan ${(b.score * 100).toFixed(1)}%</div>
+      </div>
+    `).join('');
+  } catch (err) {
+    console.error(err);
+    document.getElementById('resultsArea').innerHTML =
+      `<div class="small">Terjadi error saat memuat data: ${err.message}</div>`;
+  }
+})();
+
+function escapeHtml(s){
+  return String(s || '').replace(/[&<>"']/g, c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+</script>
+</body>
+</html>
